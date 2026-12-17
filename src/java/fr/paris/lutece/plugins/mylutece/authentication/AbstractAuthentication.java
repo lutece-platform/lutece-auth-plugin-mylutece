@@ -53,6 +53,15 @@ public abstract class AbstractAuthentication implements LuteceAuthentication,ILu
     public LuteceUser login( final String strUserName, final String strUserPassword, HttpServletRequest request ) throws LoginException, LoginRedirectException
     {
         LuteceUser user = processLogin( strUserName, strUserPassword, request );
+
+        if ( user == null )
+        {
+            // No authentication took place (for example an anonymous visitor of a delegated authentication): the login page is shown
+            // again, but this is not a refused login, so it is neither written in the connection log nor counted for the lock, which
+            // only take a FailedLoginException
+            throw new LoginException( );
+        }
+
         MyLuteceUserService.provideUserExternalInfos( user );
 
         return user;
@@ -65,7 +74,11 @@ public abstract class AbstractAuthentication implements LuteceAuthentication,ILu
     public LuteceUser getHttpAuthenticatedUser( HttpServletRequest request )
     {
         LuteceUser user = processHttpAuthenticatedUser( request );
-        MyLuteceUserService.provideUserExternalInfos( user );
+
+        if ( user != null )
+        {
+            MyLuteceUserService.provideUserExternalInfos( user );
+        }
 
         return user;
     }

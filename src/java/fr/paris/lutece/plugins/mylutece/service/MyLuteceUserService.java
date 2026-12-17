@@ -54,6 +54,11 @@ public class MyLuteceUserService
      */
     public static void provideUserExternalInfos( LuteceUser user )
     {
+        if ( user == null )
+        {
+            return;
+        }
+
         // add external identities informations
         Map<String, String> identityInformations = MyLuteceExternalIdentityService.getInstance( ).getIdentityInformations( user.getName( ) );
 
