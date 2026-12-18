@@ -67,7 +67,6 @@ import jakarta.servlet.http.HttpServletRequest;
 public class SecurityUtils
 {
     // MARKS
-    private static final String MARK_FORCE_CHANGE_PASSWORD_REINIT = "force_change_password_reinit";
     private static final String MARK_PASSWORD_MINIMUM_LENGTH = "password_minimum_length";
     private static final String MARK_PASSWORD_FORMAT_UPPER_LOWER_CASE = "password_format_upper_lower_case";
     private static final String MARK_PASSWORD_FORMAT_NUMERO = "password_format_numero";
@@ -138,7 +137,6 @@ public class SecurityUtils
         boolean bUseAdvancedParameters = getBooleanSecurityParameter( parameterService, plugin, MARK_USE_ADVANCED_SECURITY_PARAMETERS );
         model.put( MARK_ENABLE_PASSWORD_ENCRYPTION, getBooleanSecurityParameter( parameterService, plugin, MARK_ENABLE_PASSWORD_ENCRYPTION ) );
         model.put( MARK_ENCRYPTION_ALGORITHM, parameterService.getEncryptionAlgorithm( plugin ) );
-        model.put( MARK_FORCE_CHANGE_PASSWORD_REINIT, isChangePasswordForceAfterReinitActivated( parameterService, plugin ) );
         model.put( MARK_PASSWORD_MINIMUM_LENGTH, getMinimumPasswordLength( parameterService, plugin ) );
         model.put( MARK_USE_ADVANCED_SECURITY_PARAMETERS, bUseAdvancedParameters );
 
@@ -183,7 +181,6 @@ public class SecurityUtils
      */
     public static void updateSecurityParameters( IUserParameterService parameterService, HttpServletRequest request, Plugin plugin )
     {
-        updateParameterValue( parameterService, plugin, MARK_FORCE_CHANGE_PASSWORD_REINIT, request.getParameter( MARK_FORCE_CHANGE_PASSWORD_REINIT ) );
         updateParameterValue( parameterService, plugin, MARK_PASSWORD_MINIMUM_LENGTH, request.getParameter( MARK_PASSWORD_MINIMUM_LENGTH ) );
 
         if ( getBooleanSecurityParameter( parameterService, plugin, MARK_USE_ADVANCED_SECURITY_PARAMETERS ) )
@@ -233,22 +230,6 @@ public class SecurityUtils
     private static int getMinimumPasswordLength( IUserParameterService parameterService, Plugin plugin )
     {
         return getIntegerSecurityParameter( parameterService, plugin, MARK_PASSWORD_MINIMUM_LENGTH );
-    }
-
-    /**
-     * Check whether a user must change his new password after a password reset by mail.
-     * 
-     * @param parameterService
-     *            Parameter service to get parameters from.
-     * @param plugin
-     *            The plugin
-     * @return true if the user must, false otherwise
-     */
-    private static boolean isChangePasswordForceAfterReinitActivated( IUserParameterService parameterService, Plugin plugin )
-    {
-        Boolean bIsChecked = Boolean.valueOf( parameterService.findByKey( MARK_FORCE_CHANGE_PASSWORD_REINIT, plugin ).isChecked( ) );
-
-        return bIsChecked.booleanValue( );
     }
 
     /**
@@ -629,7 +610,6 @@ public class SecurityUtils
     public static void useAdvancedSecurityParameters( IUserParameterService parameterService, Plugin plugin )
     {
         updateParameterValue( parameterService, plugin, MARK_USE_ADVANCED_SECURITY_PARAMETERS, Boolean.TRUE.toString( ) );
-        updateParameterValue( parameterService, plugin, MARK_FORCE_CHANGE_PASSWORD_REINIT, Boolean.TRUE.toString( ) );
         updateParameterValue( parameterService, plugin, MARK_MAXIMUM_NUMBER_PASSWORD_CHANGE,
                 AppPropertiesService.getProperty( PROPERTY_DEFAULT_MAXIMUM_NUMBER_PASSWORD_CHANGE ) );
         updateParameterValue( parameterService, plugin, MARK_PASSWORD_DURATION, AppPropertiesService.getProperty( PROPERTY_DEFAULT_PASSWORD_DURATION ) );
