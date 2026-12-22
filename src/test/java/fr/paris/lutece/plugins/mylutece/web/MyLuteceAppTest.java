@@ -83,7 +83,9 @@ public class MyLuteceAppTest extends LuteceTestCase
     {
         MockHttpServletRequest request = new MockHttpServletRequest( );
         request.setRemoteAddr( STR_IP_ADDRESS );
+        System.setProperty( "lutece.base.url", "https://www.example.test/site" );
         String strUrl = SecurityUtils.buildResetConnectionLogUrl( 1, request );
+        System.clearProperty( "lutece.base.url" );
         Pattern pattern = Pattern.compile( "[\\?&]([^=]+)=([^&]+)" );
         Matcher matcher = pattern.matcher( strUrl );
         request = new MockHttpServletRequest( );
@@ -113,7 +115,9 @@ public class MyLuteceAppTest extends LuteceTestCase
     {
         MockHttpServletRequest request = new MockHttpServletRequest( );
         request.setRemoteAddr( STR_IP_ADDRESS );
+        System.setProperty( "lutece.base.url", "https://www.example.test/site" );
         String strUrl = SecurityUtils.buildResetConnectionLogUrl( 1, request );
+        System.clearProperty( "lutece.base.url" );
         Pattern pattern = Pattern.compile( "[\\?&]([^=]+)=([^&]+)" );
         Matcher matcher = pattern.matcher( strUrl );
         request = new MockHttpServletRequest( );

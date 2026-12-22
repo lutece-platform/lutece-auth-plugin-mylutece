@@ -893,11 +893,19 @@ public class SecurityUtils
      *            Interval of time to reset
      * @param request
      *            The request
-     * @return The url to reset connection logs.
+     * @return The url to reset connection logs, or null when no trusted base url is configured
      */
     public static String buildResetConnectionLogUrl( int nInterval, HttpServletRequest request )
     {
-        UrlItem url = new UrlItem( AppPathService.getBaseUrl( request ) + JSP_URL_RESET_CONNECTION_LOG );
+        // Sent by mail with a key: built from the configuration only, never from the host of the request (chosen by the client)
+        String strBaseUrl = AppPathService.getTrustedBaseUrl( request );
+
+        if ( strBaseUrl == null )
+        {
+            return null;
+        }
+
+        UrlItem url = new UrlItem( strBaseUrl + JSP_URL_RESET_CONNECTION_LOG );
         String strIp = request.getRemoteAddr( );
         String strDate = Long.toString( new Date( ).getTime( ) );
         String strInterval = Integer.toString( nInterval );

@@ -39,17 +39,45 @@ import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 
+import fr.paris.lutece.portal.service.util.AppPropertiesService;
 import fr.paris.lutece.test.LuteceTestCase;
 import fr.paris.lutece.test.mocks.MockHttpServletRequest;
 
 public class SecurityUtilsTest extends LuteceTestCase
 {
+    /**
+     * The unlock link is sent by mail with a key: never built from the host of the request, which the client chooses
+     */
+    @Test
+    public void testBuildResetConnectionLogUrlNotFromTheRequestHost( )
+    {
+        assertNull( AppPropertiesService.getProperty( "lutece.base.url" ), "test written for a site without lutece.base.url" );
+        MockHttpServletRequest request = new MockHttpServletRequest( );
+        request.setRemoteAddr( "127.0.0.1" );
+        request.addHeader( "Host", "forged.example.test" );
+
+        assertNull( SecurityUtils.buildResetConnectionLogUrl( 1, request ) );
+
+        System.setProperty( "lutece.base.url", "https://www.example.test/site" );
+        try
+        {
+            String strUrl = SecurityUtils.buildResetConnectionLogUrl( 1, request );
+            assertTrue( strUrl.startsWith( "https://www.example.test/site/" ) && !strUrl.contains( "forged" ), strUrl );
+        }
+        finally
+        {
+            System.clearProperty( "lutece.base.url" );
+        }
+    }
+
     @Test
     public void testBuildResetConnectionLogUrl( )
     {
         MockHttpServletRequest request = new MockHttpServletRequest( );
         request.setRemoteAddr( "127.0.0.1" );
+        System.setProperty( "lutece.base.url", "https://www.example.test/site" );
         String strUrl = SecurityUtils.buildResetConnectionLogUrl( 1, request );
+        System.clearProperty( "lutece.base.url" );
         assertNotNull( strUrl );
         assertTrue( strUrl.contains( "jsp/site/plugins/mylutece/DoResetConnectionLog.jsp" ) );
         Pattern pattern = Pattern.compile( "[\\?&]([^=]+)=([^&]+)" );
