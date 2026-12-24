@@ -67,3 +67,9 @@ CREATE SEQUENCE IF NOT EXISTS mylutece_user_field_id_user_field_seq;
 ALTER SEQUENCE mylutece_user_field_id_user_field_seq OWNED BY mylutece_user_field.id_user_field;
 ALTER TABLE mylutece_user_field ALTER COLUMN id_user_field SET DEFAULT nextval( 'mylutece_user_field_id_user_field_seq' );
 SELECT setval( pg_get_serial_sequence( 'mylutece_user_field', 'id_user_field' ), COALESCE( ( SELECT MAX( id_user_field ) FROM mylutece_user_field ), 0 ) + 1, false );
+
+-- changeset mylutece:update_db_mylutece-5.0.1-5.1.0.sql-connections-log-login-ci dbms:postgresql
+-- preconditions onFail:MARK_RAN onError:HALT
+-- precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'mylutece_connections_log' AND column_name = 'login' AND collation_name = 'lutece_ci'
+-- comment the failed connections are counted per login: on PostgreSQL the login is compared without case, as the default collation of MariaDB/MySQL does, with the collation lutece_ci created by the core (LUT-36391)
+ALTER TABLE mylutece_connections_log ALTER COLUMN login TYPE varchar(100) COLLATE lutece_ci;

@@ -63,3 +63,6 @@ CREATE TABLE mylutece_connections_log (
 	login_status int default NULL,
 	login varchar(100) default NULL
 );
+-- changeset mylutece:create_db_mylutece.sql-connections-log-login-ci dbms:postgresql
+-- comment the failed connections are counted per login: on PostgreSQL the login is compared without case, as the default collation of MariaDB/MySQL does, with the collation lutece_ci created by the core (LUT-36391)
+ALTER TABLE mylutece_connections_log ALTER COLUMN login TYPE varchar(100) COLLATE lutece_ci;
