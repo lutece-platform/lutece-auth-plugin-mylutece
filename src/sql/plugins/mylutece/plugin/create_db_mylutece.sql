@@ -6,7 +6,7 @@
 --
 DROP TABLE IF EXISTS mylutece_attribute;
 CREATE TABLE mylutece_attribute (
-	id_attribute INT DEFAULT 0 NOT NULL,
+	id_attribute INT AUTO_INCREMENT NOT NULL,
 	type_class_name VARCHAR(255) DEFAULT NULL,
 	title LONG VARCHAR DEFAULT NULL,
 	help_message LONG VARCHAR DEFAULT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE mylutece_attribute (
 --
 DROP TABLE IF EXISTS mylutece_attribute_field;
 CREATE TABLE mylutece_attribute_field (
-	id_field INT DEFAULT 0 NOT NULL,
+	id_field INT AUTO_INCREMENT NOT NULL,
 	id_attribute INT DEFAULT NULL,
 	title VARCHAR(255) DEFAULT NULL,
 	DEFAULT_value LONG VARCHAR DEFAULT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE mylutece_attribute_field (
 --
 DROP TABLE IF EXISTS mylutece_user_field;
 CREATE TABLE mylutece_user_field (
-	id_user_field INT DEFAULT 0 NOT NULL,
+	id_user_field INT AUTO_INCREMENT NOT NULL,
 	id_user INT DEFAULT NULL,
 	id_attribute INT DEFAULT NULL,
 	id_field INT DEFAULT NULL,

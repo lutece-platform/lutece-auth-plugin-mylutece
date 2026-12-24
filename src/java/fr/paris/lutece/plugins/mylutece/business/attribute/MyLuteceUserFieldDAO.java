@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.mylutece.business.attribute;
 
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -57,9 +58,6 @@ public class MyLuteceUserFieldDAO implements IMyLuteceUserFieldDAO
     private static final String CONSTANT_OPEN_BRACKET = "(";
     private static final String CONSTANT_CLOSED_BRACKET = ")";
 
-    // NEW PK
-    private static final String SQL_QUERY_NEW_PK = " SELECT max(id_user_field) FROM mylutece_user_field ";
-
     // SELECT
     private static final String SQL_QUERY_SELECT = " SELECT auf.id_user_field, auf.id_user, auf.id_attribute, auf.id_field, auf.user_field_value, "
             + " a.type_class_name, a.title, a.help_message, a.is_mandatory, a.attribute_position, "
@@ -73,8 +71,8 @@ public class MyLuteceUserFieldDAO implements IMyLuteceUserFieldDAO
     private static final String SQL_AND_ID_USER_IN = " AND id_user IN ";
 
     // INSERT
-    private static final String SQL_QUERY_INSERT = " INSERT INTO mylutece_user_field (id_user_field, id_user, id_attribute, id_field, user_field_value) "
-            + " VALUES (?,?,?,?,?) ";
+    private static final String SQL_QUERY_INSERT = " INSERT INTO mylutece_user_field (id_user, id_attribute, id_field, user_field_value) "
+            + " VALUES (?,?,?,?) ";
 
     // UPDATE
     private static final String SQL_QUERY_UPDATE = " UPDATE mylutece_user_field SET user_field_value = ? WHERE id_user_field = ? ";
@@ -84,31 +82,6 @@ public class MyLuteceUserFieldDAO implements IMyLuteceUserFieldDAO
     private static final String SQL_QUERY_DELETE_FROM_ID_FIELD = " DELETE FROM mylutece_user_field WHERE id_field = ? ";
     private static final String SQL_QUERY_DELETE_FROM_ID_USER = " DELETE FROM mylutece_user_field WHERE id_user = ? ";
     private static final String SQL_QUERY_DELETE_FROM_ID_ATTRIBUTE = " DELETE FROM mylutece_user_field WHERE id_attribute = ? ";
-
-    /**
-     * Generate a new PK
-     * 
-     * @param plugin
-     *            The plugin
-     * @return The new ID
-     */
-    private int newPrimaryKey( Plugin plugin )
-    {
-        int nKey = 1;
-        StringBuilder sbSQL = new StringBuilder( SQL_QUERY_NEW_PK );
-        try( DAOUtil daoUtil = new DAOUtil( sbSQL.toString( ), plugin ) )
-        {
-            daoUtil.executeQuery( );
-    
-            if ( daoUtil.next( ) )
-            {
-                nKey = daoUtil.getInt( 1 ) + 1;
-            }
-
-        }
-
-        return nKey;
-    }
 
     /**
      * {@inheritDoc}
@@ -178,15 +151,19 @@ public class MyLuteceUserFieldDAO implements IMyLuteceUserFieldDAO
     @Override
     public void insert( MyLuteceUserField userField, Plugin plugin )
     {
-        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT, plugin ) )
+        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT, Statement.RETURN_GENERATED_KEYS, plugin ) )
         {
-            daoUtil.setInt( 1, newPrimaryKey( plugin ) );
-            daoUtil.setInt( 2, userField.getUserId( ) );
-            daoUtil.setInt( 3, userField.getAttribute( ).getIdAttribute( ) );
-            daoUtil.setInt( 4, userField.getAttributeField( ).getIdField( ) );
-            daoUtil.setString( 5, userField.getValue( ) );
-    
+            daoUtil.setInt( 1, userField.getUserId( ) );
+            daoUtil.setInt( 2, userField.getAttribute( ).getIdAttribute( ) );
+            daoUtil.setInt( 3, userField.getAttributeField( ).getIdField( ) );
+            daoUtil.setString( 4, userField.getValue( ) );
+
             daoUtil.executeUpdate( );
+
+            if ( daoUtil.nextGeneratedKey( ) )
+            {
+                userField.setIdUserField( daoUtil.getGeneratedKeyInt( 1 ) );
+            }
         }
     }
 

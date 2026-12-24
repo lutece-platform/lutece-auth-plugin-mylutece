@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.mylutece.business.attribute;
 
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -55,9 +56,6 @@ import jakarta.inject.Named;
 @Named( "mylutece.myLuteceAttributeDAO" )
 public class AttributeDAO implements IAttributeDAO
 {
-    // NEW PK
-    private static final String SQL_QUERY_NEW_PK = " SELECT max(id_attribute) FROM mylutece_attribute ";
-
     // NEW POSITION
     private static final String SQL_QUERY_NEW_POSITION = "SELECT MAX(attribute_position)" + " FROM mylutece_attribute ";
 
@@ -72,8 +70,8 @@ public class AttributeDAO implements IAttributeDAO
             + " FROM mylutece_attribute WHERE plugin_name IS NULL OR plugin_name = '' ORDER BY attribute_position ";
 
     // INSERT
-    private static final String SQL_QUERY_INSERT = " INSERT INTO mylutece_attribute (id_attribute, type_class_name, title, help_message, is_mandatory, is_shown_in_search, attribute_position)"
-            + " VALUES (?,?,?,?,?,?,?) ";
+    private static final String SQL_QUERY_INSERT = " INSERT INTO mylutece_attribute (type_class_name, title, help_message, is_mandatory, is_shown_in_search, attribute_position)"
+            + " VALUES (?,?,?,?,?,?) ";
     private static final String SQL_INSERT_ANONYMIZATION_STATUS_USER_FILED = " INSERT INTO mylutece_user_anonymize_field (field_name, anonymize) VALUES (?,?) ";
 
     // UPDATE
@@ -85,35 +83,9 @@ public class AttributeDAO implements IAttributeDAO
     private static final String SQL_QUERY_DELETE = " DELETE FROM mylutece_attribute WHERE id_attribute = ?";
     private static final String SQL_DELETE_ANONYMIZATION_STATUS_USER_FILED = " DELETE FROM mylutece_user_anonymize_field WHERE field_name = ? ";
 
-    // NEW PK
-
     // Anonymization static field
     private static final String SQL_SELECT_ANONYMIZATION_STATUS_USER_FILED = "SELECT field_name, anonymize from mylutece_user_anonymize_field";
     private static final String SQL_UPDATE_ANONYMIZATION_STATUS_USER_FILED = "UPDATE mylutece_user_anonymize_field SET anonymize = ? WHERE field_name = ? ";
-
-    /**
-     * Generate a new PK
-     * 
-     * @param plugin
-     *            The plugin
-     * @return The new ID
-     */
-    private int newPrimaryKey( Plugin plugin )
-    {
-        int nKey = 1;
-        StringBuilder sbSQL = new StringBuilder( SQL_QUERY_NEW_PK );
-        try( DAOUtil daoUtil = new DAOUtil( sbSQL.toString( ), plugin ) )
-        {
-            daoUtil.executeQuery( );
-    
-            if ( daoUtil.next( ) )
-            {
-                nKey = daoUtil.getInt( 1 ) + 1;
-            }
-        }
-
-        return nKey;
-    }
 
     /**
      * Generates a new field position
@@ -192,18 +164,22 @@ public class AttributeDAO implements IAttributeDAO
     @Override
     public int insert( IAttribute attribute, Plugin plugin )
     {
-        int nNewPrimaryKey = newPrimaryKey( plugin );
-        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT, plugin ) )
+        int nNewPrimaryKey = 0;
+        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT, Statement.RETURN_GENERATED_KEYS, plugin ) )
         {
-            daoUtil.setInt( 1, nNewPrimaryKey );
-            daoUtil.setString( 2, attribute.getClass( ).getName( ) );
-            daoUtil.setString( 3, attribute.getTitle( ) );
-            daoUtil.setString( 4, attribute.getHelpMessage( ) );
-            daoUtil.setBoolean( 5, attribute.isMandatory( ) );
-            daoUtil.setBoolean( 6, attribute.isShownInSearch( ) );
-            daoUtil.setInt( 7, newPosition( plugin ) );
-    
+            daoUtil.setString( 1, attribute.getClass( ).getName( ) );
+            daoUtil.setString( 2, attribute.getTitle( ) );
+            daoUtil.setString( 3, attribute.getHelpMessage( ) );
+            daoUtil.setBoolean( 4, attribute.isMandatory( ) );
+            daoUtil.setBoolean( 5, attribute.isShownInSearch( ) );
+            daoUtil.setInt( 6, newPosition( plugin ) );
+
             daoUtil.executeUpdate( );
+
+            if ( daoUtil.nextGeneratedKey( ) )
+            {
+                nNewPrimaryKey = daoUtil.getGeneratedKeyInt( 1 );
+            }
         }
 
         return nNewPrimaryKey;

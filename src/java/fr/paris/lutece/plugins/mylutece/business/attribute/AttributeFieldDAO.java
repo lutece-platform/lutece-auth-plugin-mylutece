@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.mylutece.business.attribute;
 
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,9 +52,6 @@ import jakarta.inject.Named;
 @Named( "mylutece.myLuteceAttributeFieldDAO" )
 public class AttributeFieldDAO implements IAttributeFieldDAO
 {
-    // NEW PK
-    private static final String SQL_QUERY_NEW_PK = " SELECT max(id_field) FROM mylutece_attribute_field ";
-
     // NEW POSITION
     private static final String SQL_QUERY_NEW_POSITION = "SELECT MAX(field_position) FROM mylutece_attribute_field ";
 
@@ -66,8 +64,8 @@ public class AttributeFieldDAO implements IAttributeFieldDAO
             + " FROM mylutece_attribute_field WHERE id_attribute = ? ORDER BY field_position ";
 
     // INSERT
-    private static final String SQL_QUERY_INSERT = " INSERT INTO mylutece_attribute_field (id_field, id_attribute, title, DEFAULT_value, is_DEFAULT_value, height, width, max_size_enter, is_multiple, field_position) "
-            + " VALUES(?,?,?,?,?,?,?,?,?,?) ";
+    private static final String SQL_QUERY_INSERT = " INSERT INTO mylutece_attribute_field (id_attribute, title, DEFAULT_value, is_DEFAULT_value, height, width, max_size_enter, is_multiple, field_position) "
+            + " VALUES(?,?,?,?,?,?,?,?,?) ";
 
     // UPDATE
     private static final String SQL_QUERY_UPDATE = " UPDATE mylutece_attribute_field SET title = ?, DEFAULT_value = ?, is_DEFAULT_value = ?, height = ?, width = ?, max_size_enter = ?, is_multiple = ?, field_position = ? "
@@ -76,30 +74,6 @@ public class AttributeFieldDAO implements IAttributeFieldDAO
     // DELETE
     private static final String SQL_QUERY_DELETE = " DELETE FROM mylutece_attribute_field WHERE id_field = ? ";
     private static final String SQL_QUERY_DELETE_BY_ID_ATTRIBUTE = " DELETE FROM mylutece_attribute_field WHERE id_attribute = ? ";
-
-    // NEW PK
-    /**
-     * Generate a new PK
-     * 
-     * @param plugin
-     *            The plugin
-     * @return The new ID
-     */
-    private int newPrimaryKey( Plugin plugin )
-    {
-        int nKey = 1;
-        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_NEW_PK, plugin ) )
-        {
-            daoUtil.executeQuery( );
-    
-            if ( daoUtil.next( ) )
-            {
-                nKey = daoUtil.getInt( 1 ) + 1;
-            }
-        }
-
-        return nKey;
-    }
 
     /**
      * Generates a new field position
@@ -262,21 +236,25 @@ public class AttributeFieldDAO implements IAttributeFieldDAO
      */
     public int insert( AttributeField attributeField, Plugin plugin )
     {
-        int nNewPrimaryKey = newPrimaryKey( plugin );
-        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT, plugin ) )
+        int nNewPrimaryKey = 0;
+        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT, Statement.RETURN_GENERATED_KEYS, plugin ) )
         {
-            daoUtil.setInt( 1, nNewPrimaryKey );
-            daoUtil.setInt( 2, attributeField.getAttribute( ).getIdAttribute( ) );
-            daoUtil.setString( 3, attributeField.getTitle( ) );
-            daoUtil.setString( 4, attributeField.getValue( ) );
-            daoUtil.setBoolean( 5, attributeField.isDefaultValue( ) );
-            daoUtil.setInt( 6, attributeField.getHeight( ) );
-            daoUtil.setInt( 7, attributeField.getWidth( ) );
-            daoUtil.setInt( 8, attributeField.getMaxSizeEnter( ) );
-            daoUtil.setBoolean( 9, attributeField.isMultiple( ) );
-            daoUtil.setInt( 10, newPosition( plugin ) );
-    
+            daoUtil.setInt( 1, attributeField.getAttribute( ).getIdAttribute( ) );
+            daoUtil.setString( 2, attributeField.getTitle( ) );
+            daoUtil.setString( 3, attributeField.getValue( ) );
+            daoUtil.setBoolean( 4, attributeField.isDefaultValue( ) );
+            daoUtil.setInt( 5, attributeField.getHeight( ) );
+            daoUtil.setInt( 6, attributeField.getWidth( ) );
+            daoUtil.setInt( 7, attributeField.getMaxSizeEnter( ) );
+            daoUtil.setBoolean( 8, attributeField.isMultiple( ) );
+            daoUtil.setInt( 9, newPosition( plugin ) );
+
             daoUtil.executeUpdate( );
+
+            if ( daoUtil.nextGeneratedKey( ) )
+            {
+                nNewPrimaryKey = daoUtil.getGeneratedKeyInt( 1 );
+            }
         }
 
         return nNewPrimaryKey;
