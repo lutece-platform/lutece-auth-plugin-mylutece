@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.mylutece.service;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -48,6 +49,7 @@ import org.apache.logging.log4j.Logger;
 public class MyLuteceUserService
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog MISSING_ROLES = new RepeatedErrorLog( LOGGER );
     /**
      * This method is used to provide external infos to the user, such as the roles, and the identity informations
      * 
@@ -82,7 +84,8 @@ public class MyLuteceUserService
             if ( role == null )
             {
                 listRolesToRemove.add( strRole );
-                LOGGER.error( "The role " + strRole + " doesn't exist in BO." );
+                // at each login of a user who has the role
+                MISSING_ROLES.errorWithoutException( strRole, "The role " + strRole + " given by an external source does not exist in the back office", new IllegalStateException( ) );
             }
             else if(listCurrentUserRoles!=null && listCurrentUserRoles.contains(strRole) )
             {

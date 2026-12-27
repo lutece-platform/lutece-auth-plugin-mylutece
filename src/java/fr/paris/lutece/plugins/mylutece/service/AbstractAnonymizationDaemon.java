@@ -78,19 +78,20 @@ public abstract class AbstractAnonymizationDaemon extends Daemon
         if ( ( expiredUserIdList != null ) && ( expiredUserIdList.size( ) > 0 ) )
         {
             int nbUserFound = expiredUserIdList.size( );
-            LOGGER.info( CONSTANT_FOUND_EXPIRED_USER_ANONYMIZED_START );
+            LOGGER.debug( CONSTANT_FOUND_EXPIRED_USER_ANONYMIZED_START );
 
             for ( Integer nIdUser : expiredUserIdList )
             {
                 anonymizationService.anonymizeUser( nIdUser, locale );
-                LOGGER.info( getDaemonName( ) + " - User with id " + Integer.toString( nIdUser ) + " has been anonymized" );
+                countHandled( "user(s) anonymized", 1 );
+                LOGGER.debug( "{} - User with id {} has been anonymized", getDaemonName( ), nIdUser );
             }
 
             sbLogs.append( getDaemonName( ) );
             sbLogs.append( " - " );
             sbLogs.append( nbUserFound );
             sbLogs.append( " user(s) have been anonymized" );
-            LOGGER.info( sbLogs.toString( ) );
+            LOGGER.debug( sbLogs );
             sbResult.append( sbLogs.toString( ) );
         }
         else
@@ -98,7 +99,7 @@ public abstract class AbstractAnonymizationDaemon extends Daemon
             sbLogs.append( getDaemonName( ) );
             sbLogs.append( " - " );
             sbLogs.append( CONSTANT_NO_EXPIRED_USER );
-            LOGGER.info( sbLogs.toString( ) );
+            LOGGER.debug( sbLogs );
             sbResult.append( sbLogs.toString( ) );
         }
 

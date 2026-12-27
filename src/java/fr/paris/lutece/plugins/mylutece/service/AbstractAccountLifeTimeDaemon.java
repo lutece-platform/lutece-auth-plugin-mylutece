@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.mylutece.service;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import fr.paris.lutece.plugins.mylutece.util.SecurityUtils;
 import fr.paris.lutece.portal.service.daemon.Daemon;
 import fr.paris.lutece.portal.service.mail.MailService;
@@ -141,7 +142,9 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
                 }
                 catch( Exception e )
                 {
-                    LOGGER.error( getDaemonName( ) + " - Error sending expiration alert to user : " + e.getMessage( ), e );
+                    countFailed( );
+                    // the message of the exception may hold the address of the user
+                    LOGGER.error( "{} - Error sending the expiration alert to the user {}: {}", getDaemonName( ), nIdUser, RepeatedErrorLog.describe( e ) );
                 }
             }
 
@@ -152,13 +155,14 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
             sbLogs.append( " - " );
             sbLogs.append( Integer.toString( nbAccountToExpire ) );
             sbLogs.append( " account(s) have expired" );
-            LOGGER.info( sbLogs.toString( ) );
+            countHandled( "account(s) expired", nbAccountToExpire );
+            LOGGER.debug( sbLogs.toString( ) );
             sbResult.append( sbLogs.toString( ) );
             sbResult.append( "\n" );
         }
         else
         {
-            LOGGER.info( getDaemonName( ) + " - No expired user found" );
+            LOGGER.debug( getDaemonName( ) + " - No expired user found" );
             sbResult.append( getDaemonName( ) + " - No expired user found\n" );
         }
 
@@ -169,7 +173,7 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
 
         if ( nbDaysBeforeFirstAlert <= 0 )
         {
-            LOGGER.info( getDaemonName( ) + " - First alert deactivated, skipping" );
+            LOGGER.debug( getDaemonName( ) + " - First alert deactivated, skipping" );
             sbResult.append( getDaemonName( ) + " - First alert deactivated, skipping\n" );
         }
         else
@@ -205,7 +209,9 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
                     }
                     catch( Exception e )
                     {
-                        LOGGER.error( getDaemonName( ) + " - Error sending first alert to user : " + e.getMessage( ), e );
+                        countFailed( );
+                        // the message of the exception may hold the address of the user
+                        LOGGER.error( "{} - Error sending the first alert to the user {}: {}", getDaemonName( ), nIdUser, RepeatedErrorLog.describe( e ) );
                     }
                 }
 
@@ -215,13 +221,14 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
                 sbLogs.append( "MyluteceAccountLifeTimeDaemon - " );
                 sbLogs.append( Integer.toString( nbFirstAlertSent ) );
                 sbLogs.append( " first alert(s) have been sent" );
-                LOGGER.info( sbLogs.toString( ) );
+                countHandled( "first alert(s)", nbFirstAlertSent );
+                LOGGER.debug( sbLogs.toString( ) );
                 sbResult.append( sbLogs.toString( ) );
                 sbResult.append( "\n" );
             }
             else
             {
-                LOGGER.info( getDaemonName( ) + " - No first alert to send" );
+                LOGGER.debug( getDaemonName( ) + " - No first alert to send" );
                 sbResult.append( getDaemonName( ) + " - No first alert to send\n" );
             }
         }
@@ -233,7 +240,7 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
 
         if ( ( maxNumberOfAlerts <= 0 ) || ( nbDaysBetweenAlerts <= 0 ) )
         {
-            LOGGER.info( getDaemonName( ) + " - Other alerts deactivated, skipping" );
+            LOGGER.debug( getDaemonName( ) + " - Other alerts deactivated, skipping" );
             sbResult.append( getDaemonName( ) + " - Other alerts deactivated, skipping" );
         }
         else
@@ -271,7 +278,9 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
                     }
                     catch( Exception e )
                     {
-                        LOGGER.error( getDaemonName( ) + " - Error sending next alert to user : " + e.getMessage( ), e );
+                        countFailed( );
+                        // the message of the exception may hold the address of the user
+                        LOGGER.error( "{} - Error sending the next alert to the user {}: {}", getDaemonName( ), nIdUser, RepeatedErrorLog.describe( e ) );
                     }
                 }
 
@@ -282,13 +291,14 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
                 sbLogs.append( " - " );
                 sbLogs.append( Integer.toString( nbOtherAlertSent ) );
                 sbLogs.append( " next alert(s) have been sent" );
-                LOGGER.info( sbLogs.toString( ) );
+                countHandled( "next alert(s)", nbOtherAlertSent );
+                LOGGER.debug( sbLogs.toString( ) );
                 sbResult.append( sbLogs.toString( ) );
                 sbResult.append( "\n" );
             }
             else
             {
-                LOGGER.info( getDaemonName( ) + " - No next alert to send" );
+                LOGGER.debug( getDaemonName( ) + " - No next alert to send" );
                 sbResult.append( getDaemonName( ) + " - No next alert to send\n" );
             }
         }
@@ -337,19 +347,20 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
                 sbLogs.append( " - " );
                 sbLogs.append( Integer.toString( accountsWithPasswordsExpired.size( ) ) );
                 sbLogs.append( " user(s) have been notified their password has expired" );
-                LOGGER.info( sbLogs.toString( ) );
+                countHandled( "expired password(s) notified", accountsWithPasswordsExpired.size( ) );
+                LOGGER.debug( sbLogs.toString( ) );
                 sbResult.append( sbLogs.toString( ) );
                 sbResult.append( "\n" );
             }
             else
             {
-                LOGGER.info( getDaemonName( ) + " - No expired passwords" );
+                LOGGER.debug( getDaemonName( ) + " - No expired passwords" );
                 sbResult.append( getDaemonName( ) + " - No expired passwords" );
             }
         }
         else
         {
-            LOGGER.info( getDaemonName( ) + " - Expired passwords notification deactivated, skipping" );
+            LOGGER.debug( getDaemonName( ) + " - Expired passwords notification deactivated, skipping" );
             sbResult.append( getDaemonName( ) + " - Expired passwords notification deactivated, skipping" );
         }
 

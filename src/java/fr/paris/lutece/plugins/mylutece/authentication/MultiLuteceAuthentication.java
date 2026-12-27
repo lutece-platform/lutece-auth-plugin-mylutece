@@ -75,7 +75,7 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
      */
     public static void registerAuthentication( LuteceAuthentication authentication )
     {
-        LOGGER.info( "MultiLuteceAuthentication : Registering authentication " + authentication.getName( ) );
+        LOGGER.debug( "Authentication registered: {}", authentication.getName( ) );
         _mapAuthentications.put( authentication.getName( ), authentication );
     }
 
@@ -89,7 +89,7 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
     {
         if ( _mapAuthentications.containsKey( strAuthenticationName ) )
         {
-            LOGGER.info( "MultiLuteceAuthentication : Unregistering authentication " + strAuthenticationName );
+            LOGGER.debug( "Authentication unregistered: {}", strAuthenticationName );
             _mapAuthentications.remove( strAuthenticationName );
         }
         else
@@ -527,16 +527,13 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
 
             if ( myLuteceAuthentication != null )
             {
-                if ( LOGGER.isDebugEnabled( ) )
-                {
-                    LOGGER.debug( "Using " + myLuteceAuthentication.getAuthServiceName( ) + " for user " + strUserName );
-                }
+                LOGGER.debug( "Login with the authentication {}", myLuteceAuthentication.getAuthServiceName( ) );
 
                 luteceUser = myLuteceAuthentication.login( strUserName, strUserPassword, request );
             }
             else
             {
-                LOGGER.error( "Authentication null for key " + strAuthProvider );
+                LOGGER.debug( "The authentication asked for is not registered" );
                 throw new LoginException( I18nService.getLocalizedString( PROPERTY_MESSAGE_NO_AUTHENTICATION_SELECTED, request.getLocale( ) ) );
             }
         }
@@ -564,7 +561,7 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
             }
             else
             {
-                LOGGER.error( "No auth provider found for " + user.getName( ) + ". Brute force logout." );
+                LOGGER.error( "No authentication found for a user who logs out: the user is logged out of all of them" );
 
                 for ( LuteceAuthentication authentication : _mapAuthentications.values( ) )
                 {
