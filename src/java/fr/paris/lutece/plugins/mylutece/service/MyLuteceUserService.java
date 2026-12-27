@@ -42,10 +42,12 @@ import java.util.Map;
 import fr.paris.lutece.portal.business.role.Role;
 import fr.paris.lutece.portal.business.role.RoleHome;
 import fr.paris.lutece.portal.service.security.LuteceUser;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class MyLuteceUserService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /**
      * This method is used to provide external infos to the user, such as the roles, and the identity informations
      * 
@@ -80,7 +82,7 @@ public class MyLuteceUserService
             if ( role == null )
             {
                 listRolesToRemove.add( strRole );
-                AppLogService.error( "The role " + strRole + " doesn't exist in BO." );
+                LOGGER.error( "The role " + strRole + " doesn't exist in BO." );
             }
             else if(listCurrentUserRoles!=null && listCurrentUserRoles.contains(strRole) )
             {

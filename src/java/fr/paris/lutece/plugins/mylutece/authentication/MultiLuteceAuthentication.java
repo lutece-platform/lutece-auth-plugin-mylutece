@@ -40,7 +40,8 @@ import fr.paris.lutece.portal.service.plugin.PluginService;
 import fr.paris.lutece.portal.service.security.LoginRedirectException;
 import fr.paris.lutece.portal.service.security.LuteceAuthentication;
 import fr.paris.lutece.portal.service.security.LuteceUser;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.web.LocalVariables;
 
 import org.apache.commons.lang3.StringUtils;
@@ -61,6 +62,7 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class MultiLuteceAuthentication extends AbstractAuthentication
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String PROPERTY_MESSAGE_NO_AUTHENTICATION_SELECTED = "mylutece.message.noAuthenticationSelected";
     private static final String PARAMETER_AUTH_PROVIDER = "auth_provider";
     private static final Map<String, LuteceAuthentication> _mapAuthentications = new HashMap<String, LuteceAuthentication>( );
@@ -73,7 +75,7 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
      */
     public static void registerAuthentication( LuteceAuthentication authentication )
     {
-        AppLogService.info( "MultiLuteceAuthentication : Registering authentication " + authentication.getName( ) );
+        LOGGER.info( "MultiLuteceAuthentication : Registering authentication " + authentication.getName( ) );
         _mapAuthentications.put( authentication.getName( ), authentication );
     }
 
@@ -87,12 +89,12 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
     {
         if ( _mapAuthentications.containsKey( strAuthenticationName ) )
         {
-            AppLogService.info( "MultiLuteceAuthentication : Unregistering authentication " + strAuthenticationName );
+            LOGGER.info( "MultiLuteceAuthentication : Unregistering authentication " + strAuthenticationName );
             _mapAuthentications.remove( strAuthenticationName );
         }
         else
         {
-            AppLogService.error( "Unable to remove authentication " + strAuthenticationName + ". Authentication not found. Available values are "
+            LOGGER.error( "Unable to remove authentication " + strAuthenticationName + ". Authentication not found. Available values are "
                     + _mapAuthentications.keySet( ) );
         }
     }
@@ -525,16 +527,16 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
 
             if ( myLuteceAuthentication != null )
             {
-                if ( AppLogService.isDebugEnabled( ) )
+                if ( LOGGER.isDebugEnabled( ) )
                 {
-                    AppLogService.debug( "Using " + myLuteceAuthentication.getAuthServiceName( ) + " for user " + strUserName );
+                    LOGGER.debug( "Using " + myLuteceAuthentication.getAuthServiceName( ) + " for user " + strUserName );
                 }
 
                 luteceUser = myLuteceAuthentication.login( strUserName, strUserPassword, request );
             }
             else
             {
-                AppLogService.error( "Authentication null for key " + strAuthProvider );
+                LOGGER.error( "Authentication null for key " + strAuthProvider );
                 throw new LoginException( I18nService.getLocalizedString( PROPERTY_MESSAGE_NO_AUTHENTICATION_SELECTED, request.getLocale( ) ) );
             }
         }
@@ -562,7 +564,7 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
             }
             else
             {
-                AppLogService.error( "No auth provider found for " + user.getName( ) + ". Brute force logout." );
+                LOGGER.error( "No auth provider found for " + user.getName( ) + ". Brute force logout." );
 
                 for ( LuteceAuthentication authentication : _mapAuthentications.values( ) )
                 {
@@ -572,7 +574,7 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
         }
         else
         {
-            AppLogService.error( "Tried to logout null user" );
+            LOGGER.error( "Tried to logout null user" );
         }
     }
 
@@ -624,9 +626,9 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
                 listAuthentications.add( authentication );
             }
             else
-                if ( AppLogService.isDebugEnabled( ) )
+                if ( LOGGER.isDebugEnabled( ) )
                 {
-                    AppLogService.debug( "Authentication : Plugin not found or not installed for plugin name " + authentication.getPluginName( ) );
+                    LOGGER.debug( "Authentication : Plugin not found or not installed for plugin name " + authentication.getPluginName( ) );
                 }
         }
 

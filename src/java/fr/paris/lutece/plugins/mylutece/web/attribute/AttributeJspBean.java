@@ -50,7 +50,8 @@ import fr.paris.lutece.portal.service.message.AdminMessage;
 import fr.paris.lutece.portal.service.message.AdminMessageService;
 import fr.paris.lutece.portal.service.plugin.Plugin;
 import fr.paris.lutece.portal.service.plugin.PluginService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.portal.util.mvc.admin.MVCAdminJspBean;
 import fr.paris.lutece.portal.util.mvc.admin.annotations.Controller;
@@ -75,6 +76,7 @@ import jakarta.servlet.http.HttpServletRequest;
 @Controller( controllerJsp = AttributeJspBean.CONTROLLER_JSP, controllerPath = AttributeJspBean.CONTROLLER_PATH, right = AttributeJspBean.RIGHT_MANAGE_MYLUTECE, securityTokenEnabled = true )
 public class AttributeJspBean extends MVCAdminJspBean
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /**
      * Right to manage MyLutece
      */
@@ -753,7 +755,7 @@ public class AttributeJspBean extends MVCAdminJspBean
                 }
                 catch( ReflectiveOperationException e )
                 {
-                    AppLogService.error( "Unable to create an attribute of type {}", strClassName, e );
+                    LOGGER.error( "Unable to create an attribute of type {}", strClassName, e );
 
                     return null;
                 }

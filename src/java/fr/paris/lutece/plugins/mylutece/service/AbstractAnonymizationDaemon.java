@@ -34,7 +34,8 @@
 package fr.paris.lutece.plugins.mylutece.service;
 
 import fr.paris.lutece.portal.service.daemon.Daemon;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.List;
 import java.util.Locale;
@@ -44,6 +45,7 @@ import java.util.Locale;
  */
 public abstract class AbstractAnonymizationDaemon extends Daemon
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String CONSTANT_NO_EXPIRED_USER = "There is no expired user to anonymize";
     private static final String CONSTANT_FOUND_EXPIRED_USER_ANONYMIZED_START = "MyLuteceAnonymizationService - Expired users have been found. Begining anonymization...";
 
@@ -76,19 +78,19 @@ public abstract class AbstractAnonymizationDaemon extends Daemon
         if ( ( expiredUserIdList != null ) && ( expiredUserIdList.size( ) > 0 ) )
         {
             int nbUserFound = expiredUserIdList.size( );
-            AppLogService.info( CONSTANT_FOUND_EXPIRED_USER_ANONYMIZED_START );
+            LOGGER.info( CONSTANT_FOUND_EXPIRED_USER_ANONYMIZED_START );
 
             for ( Integer nIdUser : expiredUserIdList )
             {
                 anonymizationService.anonymizeUser( nIdUser, locale );
-                AppLogService.info( getDaemonName( ) + " - User with id " + Integer.toString( nIdUser ) + " has been anonymized" );
+                LOGGER.info( getDaemonName( ) + " - User with id " + Integer.toString( nIdUser ) + " has been anonymized" );
             }
 
             sbLogs.append( getDaemonName( ) );
             sbLogs.append( " - " );
             sbLogs.append( nbUserFound );
             sbLogs.append( " user(s) have been anonymized" );
-            AppLogService.info( sbLogs.toString( ) );
+            LOGGER.info( sbLogs.toString( ) );
             sbResult.append( sbLogs.toString( ) );
         }
         else
@@ -96,7 +98,7 @@ public abstract class AbstractAnonymizationDaemon extends Daemon
             sbLogs.append( getDaemonName( ) );
             sbLogs.append( " - " );
             sbLogs.append( CONSTANT_NO_EXPIRED_USER );
-            AppLogService.info( sbLogs.toString( ) );
+            LOGGER.info( sbLogs.toString( ) );
             sbResult.append( sbLogs.toString( ) );
         }
 

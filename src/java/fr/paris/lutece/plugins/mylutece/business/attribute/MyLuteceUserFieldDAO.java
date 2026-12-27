@@ -39,7 +39,8 @@ import java.util.List;
 import java.util.Locale;
 
 import fr.paris.lutece.portal.service.plugin.Plugin;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.sql.DAOUtil;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
@@ -53,6 +54,7 @@ import jakarta.inject.Named;
 @Named( "mylutece.myLuteceUserFieldDAO" )
 public class MyLuteceUserFieldDAO implements IMyLuteceUserFieldDAO
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     // CONSTANTS
     private static final String CONSTANT_PERCENT = "%";
     private static final String CONSTANT_OPEN_BRACKET = "(";
@@ -116,7 +118,7 @@ public class MyLuteceUserFieldDAO implements IMyLuteceUserFieldDAO
                     // class doesn't exist
                     // Class is abstract or is an interface or haven't accessible
                     // can't access to the class
-                    AppLogService.error( e );
+                    LOGGER.error( e );
                 }
                 
                 if( attribute != null )
@@ -272,7 +274,7 @@ public class MyLuteceUserFieldDAO implements IMyLuteceUserFieldDAO
                     // class doesn't exist
                     // Class is abstract or is an interface or haven't accessible
                     // can't access to the class
-                    AppLogService.error( e );
+                    LOGGER.error( e );
                 }
                 
                 if( attribute != null )

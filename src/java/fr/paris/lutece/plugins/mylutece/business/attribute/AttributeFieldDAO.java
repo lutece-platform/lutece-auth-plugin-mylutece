@@ -38,7 +38,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import fr.paris.lutece.portal.service.plugin.Plugin;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.sql.DAOUtil;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
@@ -52,6 +53,7 @@ import jakarta.inject.Named;
 @Named( "mylutece.myLuteceAttributeFieldDAO" )
 public class AttributeFieldDAO implements IAttributeFieldDAO
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     // NEW POSITION
     private static final String SQL_QUERY_NEW_POSITION = "SELECT MAX(field_position) FROM mylutece_attribute_field ";
 
@@ -167,7 +169,7 @@ public class AttributeFieldDAO implements IAttributeFieldDAO
                     // class doesn't exist
                     // Class is abstract or is an interface or isn't accessible
                     // can't access to rhe class
-                    AppLogService.error( e );
+                    LOGGER.error( e );
                 }
                 
                 if( attribute != null )
