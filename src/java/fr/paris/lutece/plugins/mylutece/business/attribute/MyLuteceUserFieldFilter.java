@@ -49,6 +49,9 @@ import java.util.Locale;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 /**
  *
  * MyLuteceUserFieldFilter
@@ -56,6 +59,8 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class MyLuteceUserFieldFilter
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
+
     // CONSTANTS
     private static final String EMPTY_STRING = "";
     private static final String CONSTANT_ESPERLUETTE = "&";
@@ -140,7 +145,7 @@ public class MyLuteceUserFieldFilter
             }
             catch( UnsupportedEncodingException e )
             {
-                e.printStackTrace( );
+                LOGGER.error( "The encoding of the property {} is not supported, the filter of the users is lost", PROPERTY_ENCODING_URL, e );
             }
         }
     }
@@ -170,7 +175,7 @@ public class MyLuteceUserFieldFilter
                 }
                 catch( UnsupportedEncodingException e )
                 {
-                    e.printStackTrace( );
+                    LOGGER.error( "The encoding of the property {} is not supported, the filter of the users is lost", PROPERTY_ENCODING_URL, e );
                 }
             }
         }
