@@ -571,7 +571,7 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
         }
         else
         {
-            LOGGER.error( "Tried to logout null user" );
+            LOGGER.debug( "Logout asked by a visitor who is not signed in" );
         }
     }
 

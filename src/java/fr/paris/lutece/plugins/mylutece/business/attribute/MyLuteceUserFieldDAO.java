@@ -118,7 +118,7 @@ public class MyLuteceUserFieldDAO implements IMyLuteceUserFieldDAO
                     // class doesn't exist
                     // Class is abstract or is an interface or haven't accessible
                     // can't access to the class
-                    LOGGER.error( e );
+                    LOGGER.error( "The attribute of a field of a user is ignored: its class cannot be created", e );
                 }
                 
                 if( attribute != null )
@@ -274,7 +274,7 @@ public class MyLuteceUserFieldDAO implements IMyLuteceUserFieldDAO
                     // class doesn't exist
                     // Class is abstract or is an interface or haven't accessible
                     // can't access to the class
-                    LOGGER.error( e );
+                    LOGGER.error( "The attribute of a field of a user is ignored: its class cannot be created", e );
                 }
                 
                 if( attribute != null )

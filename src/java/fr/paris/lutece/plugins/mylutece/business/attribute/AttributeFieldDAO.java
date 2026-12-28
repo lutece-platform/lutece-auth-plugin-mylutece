@@ -169,7 +169,7 @@ public class AttributeFieldDAO implements IAttributeFieldDAO
                     // class doesn't exist
                     // Class is abstract or is an interface or isn't accessible
                     // can't access to rhe class
-                    LOGGER.error( e );
+                    LOGGER.error( "The attribute of a field is ignored: its class cannot be created", e );
                 }
                 
                 if( attribute != null )

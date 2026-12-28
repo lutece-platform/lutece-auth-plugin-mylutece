@@ -138,7 +138,7 @@ public class AttributeDAO implements IAttributeDAO
                     // class doesn't exist
                     // Class is abstract or is an interface or isn't accessible
                     // can't access to rhe class
-                    LOGGER.error( e );
+                    LOGGER.error( "An attribute of the users is ignored: its class cannot be created", e );
                 }
                 if( attribute != null )
                 {
@@ -244,7 +244,7 @@ public class AttributeDAO implements IAttributeDAO
                     // class doesn't exist
                     // Class is abstract or is an interface or isn't accessible
                     // can't access to rhe class
-                    LOGGER.error( e );
+                    LOGGER.error( "An attribute of the users is ignored: its class cannot be created", e );
                 }
                 if( attribute != null )
                 {
@@ -295,7 +295,7 @@ public class AttributeDAO implements IAttributeDAO
                     // class doesn't exist
                     // Class is abstract or is an interface or isn't accessible
                     // can't access to rhe class
-                    LOGGER.error( e );
+                    LOGGER.error( "An attribute of the users is ignored: its class cannot be created", e );
                 }
                 
                 if( attribute != null )
@@ -344,7 +344,7 @@ public class AttributeDAO implements IAttributeDAO
                     // class doesn't exist
                     // Class is abstract or is an interface or isn't accessible
                     // can't access to rhe class
-                    LOGGER.error( e );
+                    LOGGER.error( "An attribute of the users is ignored: its class cannot be created", e );
                 }
     
                 if( attribute != null )
