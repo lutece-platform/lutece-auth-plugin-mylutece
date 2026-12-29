@@ -74,13 +74,15 @@ public class MyluteceMarkupRenderTest
     private static final String TEMPLATE_LOGIN_FORM = "skin/plugins/mylutece/login_form.html";
     private static final String TEMPLATE_LOGIN_FORM_MULTI = "skin/plugins/mylutece/login_form_multi.html";
     private static final String TEMPLATE_USER_LOGIN_INCLUDE = "skin/plugins/mylutece/includes/user_login_include.html";
+    private static final String TEMPLATE_USER_LOGIN_MULTI_INCLUDE = "skin/plugins/mylutece/includes/user_login_multi_include.html";
+    private static final String TEMPLATE_PORTLET = "skin/plugins/mylutece/portlet/portlet_mylutece.html";
     private static final String TEMPLATE_ATTRIBUTE_TEXT = "admin/plugins/mylutece/attribute/text/html_code_form_attribute_text.html";
 
     /** The core macros the templates call, written as stand-ins: nested content only, or an element with the argument. */
     private static final String [ ] MACROS_NESTED = {
-            "cTpl", "cRow", "cCol", "cForm", "cCard", "cField", "cBtn", "cIcon", "cImg", "cInputGroup",
+            "cTpl", "cRow", "cCol", "cForm", "cCard", "cField", "cIcon", "cImg", "cInputGroup",
             "cInputGroupAddon", "cInputPassword", "cText", "cInline", "cContainer", "cTitle", "cBreadCrumb", "chList", "chItem",
-            "cDropdown"
+            "cDropdown", "cSection"
     };
     private static final String MACROS = "macros.ftl";
     private static final String MACROS_SOURCE = "<#macro cAlert title='' rest...><div role=\"alert\">${title}<#nested></div></#macro>"
@@ -88,6 +90,7 @@ public class MyluteceMarkupRenderTest
             + "<#macro formGroup labelKey='' rest...><div class=\"form-group\"><label>${labelKey}</label><#nested></div></#macro>"
             + "<#macro input value='' rest...><input value=\"${value}\"></#macro>"
             + "<#macro cLink href='' rest...><a href=\"${href}\"><#nested></a></#macro>"
+            + "<#macro cBtn href='' rest...><#if href?has_content><a href=\"${href}\"><#nested></a><#else><#nested></#if></#macro>"
             + "<#macro cRadio name label value='' checked=false rest...><input type=\"radio\" name=\"${name}\" value=\"${value}\"<#if checked> checked</#if>>${label}</#macro>"
             + "<#macro cFieldset legend='' errorMsg='' rest...><fieldset<#if errorMsg?has_content> aria-describedby=\"error_group\"</#if>><legend>${legend}</legend>"
             + "<#if errorMsg?has_content><div id=\"error_group\">${errorMsg}</div></#if><#nested></fieldset></#macro>";
@@ -408,6 +411,41 @@ public class MyluteceMarkupRenderTest
 
         assertEquals( "<header>" + strFragment + "</header>", strPage );
         assertTrue( strPage.contains( "<input value=\"TOKEN\">" ), strPage );
+    }
+
+    /**
+     * The sign-in links of a delegated authentication add the provider to its login URL, whether this URL already has a
+     * parameter (mylutece-oauth2) or not.
+     *
+     * @throws Exception
+     *             if the rendering fails
+     */
+    @Test
+    public void testDelegatedLoginLinksKeepTheParametersOfTheLoginUrl( ) throws Exception
+    {
+        for ( String strTemplate : List.of( TEMPLATE_USER_LOGIN_MULTI_INCLUDE, TEMPLATE_PORTLET ) )
+        {
+            String strHtml = render( strTemplate, delegatedModel( "servlet/plugins/oauth2/callback?data_client=authData" ) );
+            assertTrue( strHtml.contains( "<a href=\"servlet/plugins/oauth2/callback?data_client=authData&amp;auth_provider=mylutece-oauth2\">" ), strHtml );
+
+            strHtml = render( strTemplate, delegatedModel( "servlet/login" ) );
+            assertTrue( strHtml.contains( "<a href=\"servlet/login?auth_provider=mylutece-oauth2\">" ), strHtml );
+        }
+    }
+
+    /**
+     * @param strDoLoginUrl
+     *            the login URL of the authentication
+     * @return the model of a page with a single delegated authentication and no signed-in user
+     */
+    private static Map<String, Object> delegatedModel( String strDoLoginUrl )
+    {
+        Map<String, Object> model = loginModel( );
+        model.put( "portlet_id", 1 );
+        model.put( "list_authentications", List.of( Map.of( "name", "mylutece-oauth2", "authServiceName", "OAuth2", "externalAuthentication", false,
+                "delegatedAuthentication", true, "doLoginUrl", strDoLoginUrl ) ) );
+
+        return model;
     }
 
     /**

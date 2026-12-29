@@ -29,7 +29,7 @@
             <#list list_authentications as authentication>
                 <#if authentication.delegatedAuthentication>
                     <@cText class='text-center'>
-                        <@cLink href='${authentication.doLoginUrl}?auth_provider=${authentication.name}' label='${authentication.authServiceName}' title='${authentication.authServiceName}'>
+                        <@cLink href='${authentication.doLoginUrl}${authentication.doLoginUrl?contains("?")?then("&","?")}auth_provider=${authentication.name}' label='${authentication.authServiceName}' title='${authentication.authServiceName}'>
                             <#if authentication.iconUrl?has_content>
                                 <@cImg src='${authentication.iconUrl}' alt='' />
                             </#if>

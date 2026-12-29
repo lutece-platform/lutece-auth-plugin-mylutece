@@ -27,7 +27,7 @@
         <#list list_authentications as authentication>
             <#if !authentication.externalAuthentication>
                 <#if authentication.delegatedAuthentication>
-                    <@cBtn href='${authentication.doLoginUrl}?auth_provider=${authentication.name}' class='outline-light' label=''>
+                    <@cBtn href='${authentication.doLoginUrl}${authentication.doLoginUrl?contains("?")?then("&","?")}auth_provider=${authentication.name}' class='outline-light' label=''>
                         <@cIcon name='login' /> #i18n{mylutece.user_login_include.labelButton}<span class="visually-hidden"> ${authentication.authServiceName!}</span>
                     </@cBtn>
                 <#else>
