@@ -49,9 +49,9 @@ public final class ConnectionLogDAO implements IConnectionLogDAO
 {
     // Constants
     private static final String SQL_QUERY_SELECT_LOGIN_ERRORS = " SELECT COUNT(*) FROM mylutece_connections_log  WHERE ip_address = ? AND login_status = ? "
-            + " AND date_login > ? AND date_login < ? ";
+            + " AND date_login > ? AND date_login <= ? ";
     private static final String SQL_QUERY_SELECT_LOGIN_ERRORS_BY_LOGIN = " SELECT COUNT(*) FROM mylutece_connections_log WHERE login = ? AND login_status = ? "
-            + " AND date_login > ? AND date_login < ? ";
+            + " AND date_login > ? AND date_login <= ? ";
     private static final String SQL_QUERY_INSERT_LOGS = " INSERT INTO mylutece_connections_log ( ip_address, date_login, login_status, login ) "
             + " VALUES ( ?, ?, ?, ? )";
     private static final String SQL_UPDATE_CLEAR_LOGS = " UPDATE mylutece_connections_log SET login_status = ? WHERE ip_address = ? AND date_login > ? AND date_login < ? ";
