@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.mylutece.web;
 
+import fr.paris.lutece.portal.service.security.SecurityRefusalLog;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.sql.Timestamp;
@@ -315,6 +316,7 @@ public class MyLuteceApp implements XPageApplication
             if ( !captchaService.validate( request ) )
             {
                 // wrong captcha: the credentials are not tried, the captcha stays asked
+                SecurityRefusalLog.log( SecurityRefusalLog.EVENT_LOGIN_FAILED, "invalid_captcha", null, request, "MyLuteceApp" );
                 return strReturn + ( "&" + PARAMETER_ERROR + "=" + PARAMETER_ERROR_CAPTCHA );
             }
         }
@@ -674,6 +676,10 @@ public class MyLuteceApp implements XPageApplication
             {
                 Plugin plugin = PluginService.getPlugin( MyLutecePlugin.PLUGIN_NAME );
                 ConnectionLogHome.resetConnectionLogs( strIp, new Timestamp( Long.parseLong( strDateLogin ) ), Integer.parseInt( strInterval ), plugin );
+            }
+            else
+            {
+                SecurityRefusalLog.log( "unlock_link.refused", "invalid_key", null, request, "MyLuteceApp" );
             }
         }
 
