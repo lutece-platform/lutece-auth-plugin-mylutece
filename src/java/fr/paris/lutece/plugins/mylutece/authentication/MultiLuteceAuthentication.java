@@ -94,8 +94,8 @@ public class MultiLuteceAuthentication extends AbstractAuthentication
         }
         else
         {
-            LOGGER.error( "Unable to remove authentication " + strAuthenticationName + ". Authentication not found. Available values are "
-                    + _mapAuthentications.keySet( ) );
+            LOGGER.error( "Unable to remove authentication {}. Authentication not found. Available values are {}", strAuthenticationName,
+                    _mapAuthentications.keySet( ) );
         }
     }
 
