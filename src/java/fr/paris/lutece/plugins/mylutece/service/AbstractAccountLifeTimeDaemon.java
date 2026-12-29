@@ -60,6 +60,7 @@ import java.util.Map;
 public abstract class AbstractAccountLifeTimeDaemon extends Daemon
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog MAIL_ERRORS = new RepeatedErrorLog( LOGGER );
     private static final String PARAMETER_TIME_BEFORE_ALERT_ACCOUNT = "time_before_alert_account";
     private static final String PARAMETER_NB_ALERT_ACCOUNT = "nb_alert_account";
     private static final String PARAMETER_TIME_BETWEEN_ALERTS_ACCOUNT = "time_between_alerts_account";
@@ -125,28 +126,7 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
 
             String strSubject = ( referenceItem == null ) ? StringUtils.EMPTY : referenceItem.getName( );
 
-            for ( Integer nIdUser : accountsToSetAsExpired )
-            {
-                try
-                {
-                    String strUserMail = accountLifeTimeService.getUserMainEmail( nIdUser );
-
-                    if ( ( strUserMail != null ) && StringUtils.isNotBlank( strUserMail ) )
-                    {
-                        Map<String, String> model = new HashMap<String, String>( );
-                        accountLifeTimeService.addParametersToModel( model, nIdUser );
-
-                        HtmlTemplate template = AppTemplateService.getTemplateFromStringFtl( strBody, Locale.getDefault( ), model );
-                        MailService.sendMailHtml( strUserMail, strSenderName, strSenderEmail, strSubject, template.getHtml( ) );
-                    }
-                }
-                catch( Exception e )
-                {
-                    countFailed( );
-                    // the message of the exception may hold the address of the user
-                    LOGGER.error( "{} - Error sending the expiration alert to the user {}: {}", getDaemonName( ), nIdUser, RepeatedErrorLog.describe( e ) );
-                }
-            }
+            int nMailsSent = sendMails( accountLifeTimeService, accountsToSetAsExpired, strBody, strSenderName, strSenderEmail, strSubject, "expiration alert" );
 
             accountLifeTimeService.setUserStatusExpired( accountsToSetAsExpired );
             accountsToSetAsExpired = null;
@@ -154,7 +134,7 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
             sbLogs.append( getDaemonName( ) );
             sbLogs.append( " - " );
             sbLogs.append( Integer.toString( nbAccountToExpire ) );
-            sbLogs.append( " account(s) have expired" );
+            sbLogs.append( " account(s) have expired, " ).append( nMailsSent ).append( " user(s) notified" );
             countHandled( "account(s) expired", nbAccountToExpire );
             LOGGER.debug( sbLogs.toString( ) );
             sbResult.append( sbLogs.toString( ) );
@@ -192,36 +172,15 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
 
                 String strSubject = ( referenceItem == null ) ? StringUtils.EMPTY : referenceItem.getName( );
 
-                for ( Integer nIdUser : listIdUserToSendFirstAlert )
-                {
-                    try
-                    {
-                        String strUserMail = accountLifeTimeService.getUserMainEmail( nIdUser );
-
-                        if ( ( strUserMail != null ) && StringUtils.isNotBlank( strUserMail ) )
-                        {
-                            Map<String, String> model = new HashMap<String, String>( );
-                            accountLifeTimeService.addParametersToModel( model, nIdUser );
-
-                            HtmlTemplate template = AppTemplateService.getTemplateFromStringFtl( strBody, Locale.getDefault( ), model );
-                            MailService.sendMailHtml( strUserMail, strSenderName, strSenderEmail, strSubject, template.getHtml( ) );
-                        }
-                    }
-                    catch( Exception e )
-                    {
-                        countFailed( );
-                        // the message of the exception may hold the address of the user
-                        LOGGER.error( "{} - Error sending the first alert to the user {}: {}", getDaemonName( ), nIdUser, RepeatedErrorLog.describe( e ) );
-                    }
-                }
+                int nMailsSent = sendMails( accountLifeTimeService, listIdUserToSendFirstAlert, strBody, strSenderName, strSenderEmail, strSubject, "first alert" );
 
                 accountLifeTimeService.updateNbAlert( listIdUserToSendFirstAlert );
 
                 sbLogs = new StringBuilder( );
-                sbLogs.append( "MyluteceAccountLifeTimeDaemon - " );
-                sbLogs.append( Integer.toString( nbFirstAlertSent ) );
-                sbLogs.append( " first alert(s) have been sent" );
-                countHandled( "first alert(s)", nbFirstAlertSent );
+                sbLogs.append( getDaemonName( ) );
+                sbLogs.append( " - " );
+                sbLogs.append( nMailsSent ).append( " first alert(s) sent for " ).append( nbFirstAlertSent ).append( " user(s)" );
+                countHandled( "first alert(s)", nMailsSent );
                 LOGGER.debug( sbLogs.toString( ) );
                 sbResult.append( sbLogs.toString( ) );
                 sbResult.append( "\n" );
@@ -261,37 +220,15 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
                 String strSubject = ( referenceItem == null ) ? StringUtils.EMPTY : referenceItem.getName( );
                 String strSenderEmail = MailService.getNoReplyEmail( );
 
-                for ( Integer nIdUser : listIdUserToSendNextAlert )
-                {
-                    try
-                    {
-                        String strUserMail = accountLifeTimeService.getUserMainEmail( nIdUser );
-
-                        if ( ( strUserMail != null ) && StringUtils.isNotBlank( strUserMail ) )
-                        {
-                            Map<String, String> model = new HashMap<String, String>( );
-                            accountLifeTimeService.addParametersToModel( model, nIdUser );
-
-                            HtmlTemplate template = AppTemplateService.getTemplateFromStringFtl( strBody, Locale.getDefault( ), model );
-                            MailService.sendMailHtml( strUserMail, strSenderName, strSenderEmail, strSubject, template.getHtml( ) );
-                        }
-                    }
-                    catch( Exception e )
-                    {
-                        countFailed( );
-                        // the message of the exception may hold the address of the user
-                        LOGGER.error( "{} - Error sending the next alert to the user {}: {}", getDaemonName( ), nIdUser, RepeatedErrorLog.describe( e ) );
-                    }
-                }
+                int nMailsSent = sendMails( accountLifeTimeService, listIdUserToSendNextAlert, strBody, strSenderName, strSenderEmail, strSubject, "next alert" );
 
                 accountLifeTimeService.updateNbAlert( listIdUserToSendNextAlert );
 
                 sbLogs = new StringBuilder( );
                 sbLogs.append( getDaemonName( ) );
                 sbLogs.append( " - " );
-                sbLogs.append( Integer.toString( nbOtherAlertSent ) );
-                sbLogs.append( " next alert(s) have been sent" );
-                countHandled( "next alert(s)", nbOtherAlertSent );
+                sbLogs.append( nMailsSent ).append( " next alert(s) sent for " ).append( nbOtherAlertSent ).append( " user(s)" );
+                countHandled( "next alert(s)", nMailsSent );
                 LOGGER.debug( sbLogs.toString( ) );
                 sbResult.append( sbLogs.toString( ) );
                 sbResult.append( "\n" );
@@ -323,31 +260,16 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
 
                 String strTemplate = accountLifeTimeService.getPasswordExpiredMailBody( );
 
-                if ( StringUtils.isNotBlank( strTemplate ) )
-                {
-                    for ( Integer nIdUser : accountsWithPasswordsExpired )
-                    {
-                        String strUserMail = accountLifeTimeService.getUserMainEmail( nIdUser );
-
-                        if ( StringUtils.isNotBlank( strUserMail ) )
-                        {
-                            Map<String, String> model = new HashMap<String, String>( );
-                            accountLifeTimeService.addParametersToModel( model, nIdUser );
-
-                            HtmlTemplate template = AppTemplateService.getTemplateFromStringFtl( strTemplate, Locale.getDefault( ), model );
-
-                            MailService.sendMailHtml( strUserMail, strSenderName, strSenderEmail, strSubject, template.getHtml( ) );
-                        }
-                    }
-                }
+                int nMailsSent = StringUtils.isNotBlank( strTemplate )
+                        ? sendMails( accountLifeTimeService, accountsWithPasswordsExpired, strTemplate, strSenderName, strSenderEmail, strSubject, "expired password alert" )
+                        : 0;
 
                 accountLifeTimeService.updateChangePassword( accountsWithPasswordsExpired );
                 sbLogs = new StringBuilder( );
                 sbLogs.append( getDaemonName( ) );
                 sbLogs.append( " - " );
-                sbLogs.append( Integer.toString( accountsWithPasswordsExpired.size( ) ) );
-                sbLogs.append( " user(s) have been notified their password has expired" );
-                countHandled( "expired password(s) notified", accountsWithPasswordsExpired.size( ) );
+                sbLogs.append( nMailsSent ).append( " user(s) notified for " ).append( accountsWithPasswordsExpired.size( ) ).append( " expired password(s)" );
+                countHandled( "expired password(s) notified", nMailsSent );
                 LOGGER.debug( sbLogs.toString( ) );
                 sbResult.append( sbLogs.toString( ) );
                 sbResult.append( "\n" );
@@ -365,5 +287,46 @@ public abstract class AbstractAccountLifeTimeDaemon extends Daemon
         }
 
         this.setLastRunLogs( sbResult.toString( ) );
+    }
+
+    /**
+     * Sends a mail to each user that has an address. A failure does not stop the others.
+     *
+     * @return the number of mails given to the mail service
+     */
+    private int sendMails( IAccountLifeTimeService accountLifeTimeService, List<Integer> listIdUsers, String strBody, String strSenderName, String strSenderEmail,
+            String strSubject, String strStep )
+    {
+        int nSent = 0;
+
+        for ( Integer nIdUser : listIdUsers )
+        {
+            try
+            {
+                String strUserMail = accountLifeTimeService.getUserMainEmail( nIdUser );
+
+                if ( StringUtils.isNotBlank( strUserMail ) )
+                {
+                    Map<String, String> model = new HashMap<String, String>( );
+                    accountLifeTimeService.addParametersToModel( model, nIdUser );
+
+                    HtmlTemplate template = AppTemplateService.getTemplateFromStringFtl( strBody, Locale.getDefault( ), model );
+                    MailService.sendMailHtml( strUserMail, strSenderName, strSenderEmail, strSubject, template.getHtml( ) );
+                    nSent++;
+                }
+                else
+                {
+                    LOGGER.debug( "{} - the user {} has no mail address: no {}", getDaemonName( ), nIdUser, strStep );
+                }
+            }
+            catch( Exception e )
+            {
+                countFailed( );
+                // the message of the exception may hold the address of the user
+                MAIL_ERRORS.errorWithoutMessages( getDaemonName( ) + "." + strStep, getDaemonName( ) + " - the " + strStep + " could not be sent to the user " + nIdUser, e );
+            }
+        }
+
+        return nSent;
     }
 }
