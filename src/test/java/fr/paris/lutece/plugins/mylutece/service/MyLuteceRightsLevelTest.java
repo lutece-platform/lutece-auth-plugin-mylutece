@@ -61,8 +61,8 @@ public class MyLuteceRightsLevelTest extends LuteceTestCase
 {
     private static final String DESCRIPTOR = "webapp/WEB-INF/plugins/mylutece.xml";
     private static final String INIT_SCRIPT = "src/sql/plugins/mylutece/core/init_core_mylutece.sql";
-    private static final String UPGRADE_SCRIPT = "src/sql/plugins/mylutece/upgrade/update_db_mylutece-5.0.1-5.1.0.sql";
-    private static final String CHANGESET_RIGHT_LEVEL = "mylutece:update_db_mylutece-5.0.1-5.1.0.sql-right-level-authentication-filter";
+    private static final String UPGRADE_SCRIPT = "src/sql/plugins/mylutece/upgrade/update_db_mylutece-5.1.0-5.1.1.sql";
+    private static final String CHANGESET_RIGHT_LEVEL = "mylutece:update_db_mylutece-5.1.0-5.1.1.sql-right-level-authentication-filter";
     private static final String RIGHT_AUTHENTICATION_FILTER = "MYLUTECE_MANAGE_AUTHENTICATION_FILTER";
     private static final int FORMER_LEVEL = 3;
 
